@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37411.7
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountryAPI", "CountryAPI.csproj", "{BA861EE7-7C98-42B4-AEB0-9C320497F203}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CountryAPI.Tests", "..\CountryAPI.Tests\CountryAPI.Tests.csproj", "{DC187A5D-A219-40B3-A8D5-DD2324A1F347}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BA861EE7-7C98-42B4-AEB0-9C320497F203}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA861EE7-7C98-42B4-AEB0-9C320497F203}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA861EE7-7C98-42B4-AEB0-9C320497F203}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BA861EE7-7C98-42B4-AEB0-9C320497F203}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC187A5D-A219-40B3-A8D5-DD2324A1F347}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC187A5D-A219-40B3-A8D5-DD2324A1F347}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC187A5D-A219-40B3-A8D5-DD2324A1F347}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC187A5D-A219-40B3-A8D5-DD2324A1F347}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1BDE17BD-E7BF-4C2E-A49E-7049CC334B4B}
+	EndGlobalSection
+EndGlobal

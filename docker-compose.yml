@@ -1,0 +1,35 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ./CountryAPI
+      dockerfile: Dockerfile
+    container_name: countryapi-backend
+    environment:
+      - Gemini__ApiKey=${GEMINI_API_KEY}
+      - Api__Key=${BACKEND_API_KEY}
+    ports:
+      - "5000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - country-net
+
+  frontend:
+    build:
+      context: ./frontend-country
+      dockerfile: Dockerfile
+    environment:
+      - BACKEND_API_KEY=${BACKEND_API_KEY}
+    container_name: countryapi-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - country-net
+
+networks:
+  country-net:
+    driver: bridge
