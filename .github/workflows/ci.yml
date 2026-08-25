@@ -67,3 +67,33 @@ jobs:
 
       - name: Build (production)
         run: npx ng build --configuration production
+ 
+  deploy:
+    name: Deploy to local Docker
+    runs-on: self-hosted
+    needs: [backend-tests, frontend-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Create .env file
+        shell: pwsh
+        run: |
+          "GEMINI_API_KEY=$env:GEMINI_API_KEY" | Out-File -FilePath .env -Encoding utf8
+          "BACKEND_API_KEY=$env:BACKEND_API_KEY" | Add-Content -Path .env -Encoding utf8
+          "DB_CONNECTION_STRING=$env:DB_CONNECTION_STRING" | Add-Content -Path .env -Encoding utf8
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BACKEND_API_KEY: ${{ secrets.BACKEND_API_KEY }}
+          DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+
+      - name: Stop existing containers
+        run: docker compose down
+
+      - name: Build and start containers
+        run: docker compose up --build -d
+
+      - name: Verify containers are running
+        run: docker compose ps

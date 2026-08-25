@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   backend:
     build:
@@ -9,6 +7,7 @@ services:
     environment:
       - Gemini__ApiKey=${GEMINI_API_KEY}
       - Api__Key=${BACKEND_API_KEY}
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING}
     ports:
       - "5000:8080"
     extra_hosts:
@@ -20,9 +19,9 @@ services:
     build:
       context: ./frontend-country
       dockerfile: Dockerfile
+    container_name: countryapi-frontend
     environment:
       - BACKEND_API_KEY=${BACKEND_API_KEY}
-    container_name: countryapi-frontend
     depends_on:
       - backend
     ports:
