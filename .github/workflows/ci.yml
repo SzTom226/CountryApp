@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Create .env file
-        shell: pwsh
+        shell: powershell
         run: |
           "GEMINI_API_KEY=$env:GEMINI_API_KEY" | Out-File -FilePath .env -Encoding utf8
           "BACKEND_API_KEY=$env:BACKEND_API_KEY" | Add-Content -Path .env -Encoding utf8
