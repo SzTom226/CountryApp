@@ -1,4 +1,4 @@
-using System.Net;
+Ôªøusing System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using CountryAPI.Models.DTOs;
@@ -32,7 +32,7 @@ namespace CountryAPI.Tests
             var response = await _client.GetAsync("api/v1/countries/HU");
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             var country = await response.Content.ReadFromJsonAsync<CountryDto>();
-            country!.ctyname.Should().Be("Magyarorsz·g");
+            country!.ctyname.Should().Be("Magyarorsz√°g");
         }
 
         [Fact]
@@ -48,7 +48,7 @@ namespace CountryAPI.Tests
             var newCountry = new CountryCreateDto
             {
                 ctyid = "FR",
-                ctyname = "Franciaorsz·g",
+                ctyname = "Franciaorsz√°g",
                 ctyregion = 1
             };
 
@@ -78,7 +78,7 @@ namespace CountryAPI.Tests
             await _client.PostAsJsonAsync("/api/v1/countries", new CountryCreateDto
             {
                 ctyid = "IT",
-                ctyname = "Olaszorsz·g",
+                ctyname = "Olaszorsz√°g",
                 ctyregion = 1
             });
 

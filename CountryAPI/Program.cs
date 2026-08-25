@@ -1,4 +1,4 @@
-using CountryAPI.Data;
+ï»¿using CountryAPI.Data;
 using CountryAPI.Hubs;
 using CountryAPI.Mcp;
 using CountryAPI.Services;
@@ -69,7 +69,7 @@ namespace CountryAPI
                 app.UseHttpsRedirection();
             }
 
-            // API kulcs ellenõrzés - a Swagger UI-t és a SignalR negotiate-et kizárjuk belõle
+            // API kulcs ellenÅ‘rzÃ©s - a Swagger UI-t Ã©s a SignalR negotiate-et kizÃ¡rjuk belÅ‘le
             app.UseWhen(
                 context => !app.Environment.IsDevelopment()
                         && !context.Request.Path.StartsWithSegments("/swagger")
