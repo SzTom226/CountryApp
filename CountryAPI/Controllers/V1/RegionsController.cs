@@ -36,6 +36,7 @@ namespace CountryAPI.Controllers.V1
         public async Task<IActionResult> Create(Region region)
         {
             _context.Regions.Add(region);
+            if (region.regid < 0) return BadRequest("A régió azonosítója csak pozitív szám lehet!");
             await _context.SaveChangesAsync();
             return Ok(region);
         }

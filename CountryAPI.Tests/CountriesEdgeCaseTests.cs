@@ -97,21 +97,21 @@ namespace CountryAPI.Tests
         //    response.IsSuccessStatusCode.Should().BeFalse("egy nem létező régióra hivatkozó rekord nem szabadna sikerüljön");
         //}
 
-        //[Fact]
-        //public async Task Create_NegativeRegionId_ReturnsBadRequestOrServerError()
-        //{
-        //    var dto = new CountryCreateDto { ctyid = "Y6", ctyname = "Teszt", ctyregion = -1 };
-        //    var response = await _client.PostAsJsonAsync("/api/v1/countries", dto);
-        //    response.IsSuccessStatusCode.Should().BeFalse();
-        //}
+        [Fact]
+        public async Task Create_NegativeRegionId_ReturnsBadRequestOrServerError()
+        {
+            var dto = new CountryCreateDto { ctyid = "Y6", ctyname = "Teszt", ctyregion = -1 };
+            var response = await _client.PostAsJsonAsync("/api/v1/countries", dto);
+            response.IsSuccessStatusCode.Should().BeFalse();
+        }
 
-        //[Fact]
-        //public async Task Create_ZeroRegionId_ReturnsBadRequestOrServerError()
-        //{
-        //    var dto = new CountryCreateDto { ctyid = "Y7", ctyname = "Teszt", ctyregion = 0 };
-        //    var response = await _client.PostAsJsonAsync("/api/v1/countries", dto);
-        //    response.IsSuccessStatusCode.Should().BeFalse();
-        //}
+        [Fact]
+        public async Task Create_ZeroRegionId_ReturnsBadRequestOrServerError()
+        {
+            var dto = new CountryCreateDto { ctyid = "Y7", ctyname = "Teszt", ctyregion = 0 };
+            var response = await _client.PostAsJsonAsync("/api/v1/countries", dto);
+            response.IsSuccessStatusCode.Should().BeFalse();
+        }
 
         // --- duplikátum-kezelés ---
 

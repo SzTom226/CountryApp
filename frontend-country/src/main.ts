@@ -14,6 +14,8 @@ import { Region } from './app/models/region';
 
 import { CountryDialogComponent } from './app/dialogs/new-country.component';
 import { EditCountryDialogComponent } from './app/dialogs/edit-country.component';
+import { RegionDialogComponent } from './app/dialogs/new-region.component';
+import { EditRegionDialogComponent } from './app/dialogs/edit-region.component';
 
 import { FormsModule } from '@angular/forms';
 import { AssistantService, ChatMessage } from './app/services/assistantService';
@@ -24,7 +26,15 @@ import { SttService } from './app/services/sttService';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, AgGridAngular, CountryDialogComponent, EditCountryDialogComponent, FormsModule],
+  imports: [
+    CommonModule,
+    AgGridAngular,
+    CountryDialogComponent,
+    EditCountryDialogComponent,
+    RegionDialogComponent,
+    EditRegionDialogComponent,
+    FormsModule
+  ],
   styles: [`
     .grid-container { padding: 20px; }
     .action-buttons { margin-bottom: 15px; display: flex; gap: 10px; justify-content: center; align-items: center; }
@@ -121,9 +131,11 @@ import { SttService } from './app/services/sttService';
       </div>
 
       <div class="action-buttons">
-        <button class="btn btn-new" (click)="onNew()">Új ország</button>
-        <button class="btn btn-edit" [disabled]="!selectedRow || currentView !== 'countries'" (click)="onEdit()">Szerkesztés</button>
-        <button class="btn btn-delete" [disabled]="!selectedRow || currentView !== 'countries'" (click)="onDelete()">Törlés</button>
+        <button class="btn btn-new" (click)="onNew()">
+          {{ currentView === 'countries' ? 'Új ország' : 'Új régió' }}
+        </button>
+        <button class="btn btn-edit" [disabled]="!canEditOrDelete()" (click)="onEdit()">Szerkesztés</button>
+        <button class="btn btn-delete" [disabled]="!canEditOrDelete()" (click)="onDelete()">Törlés</button>
         <button class="btn" (click)="toggleTable()">
           {{ currentView === 'countries' ? 'Régiók' : 'Országok' }}
         </button>
@@ -162,6 +174,17 @@ import { SttService } from './app/services/sttService';
       [country]="selectedRow"
       (closeDialog)="handleEditDialogClose($event)">
     </app-edit-country-dialog>
+
+    <app-region-dialog
+      [isOpen]="isNewRegionModalOpen"
+      (closeDialog)="handleNewRegionDialogClose($event)">
+    </app-region-dialog>
+
+    <app-edit-region-dialog
+      [isOpen]="isEditRegionModalOpen"
+      [region]="selectedRegion"
+      (closeDialog)="handleEditRegionDialogClose($event)">
+    </app-edit-region-dialog>
   `
 })
 export class App implements OnInit, OnDestroy {
@@ -177,9 +200,12 @@ export class App implements OnInit, OnDestroy {
   regionsList: Region[] = [];
 
   selectedRow: Country | null = null;
+  selectedRegion: Region | null = null;
 
   isNewModalOpen = false;
   isEditModalOpen = false;
+  isNewRegionModalOpen = false;
+  isEditRegionModalOpen = false;
   showCapital = false;
 
   currentView: 'countries' | 'regions' = 'countries';
@@ -263,6 +289,12 @@ export class App implements OnInit, OnDestroy {
     public sttService: SttService
   ) { }
 
+  canEditOrDelete(): boolean {
+    return this.currentView === 'countries'
+      ? !!this.selectedRow
+      : !!this.selectedRegion;
+  }
+
   async onMicClick(): Promise<void> {
     if (this.sttService.listening()) {
         this.sttService.stopListening();
@@ -300,7 +332,6 @@ export class App implements OnInit, OnDestroy {
         this.chatHistory.push({ role: 'user', text: promptText });
         this.chatHistory.push({ role: 'model', text: res.reply });
 
-        // Ne engedjük végtelenségig nőni a frontend oldali history-t sem
         const maxHistoryMessages = 20;
         if (this.chatHistory.length > maxHistoryMessages) {
           this.chatHistory = this.chatHistory.slice(-maxHistoryMessages);
@@ -357,6 +388,10 @@ export class App implements OnInit, OnDestroy {
           this.selectedRow = this.countriesList.find(c => c.ctyid === this.selectedRow?.ctyid) ?? null;
         }
 
+        if (this.selectedRegion) {
+          this.selectedRegion = this.regionsList.find(r => r.regid === this.selectedRegion?.regid) ?? null;
+        }
+
         this.updateGrid();
       },
       error: (err) => console.error(err)
@@ -383,6 +418,7 @@ export class App implements OnInit, OnDestroy {
 
   toggleTable(): void {
     this.selectedRow = null;
+    this.selectedRegion = null;
 
     this.currentView =
       this.currentView === 'countries' ? 'regions' : 'countries';
@@ -398,20 +434,36 @@ export class App implements OnInit, OnDestroy {
   onRowClicked(event: any): void {
     if (this.currentView === 'countries') {
       this.selectedRow = event.data;
+    } else {
+      this.selectedRegion = event.data;
     }
   }
 
   onNew(): void {
-    this.isNewModalOpen = true;
+    if (this.currentView === 'countries') {
+      this.isNewModalOpen = true;
+    } else {
+      this.isNewRegionModalOpen = true;
+    }
   }
 
   onEdit(): void {
-    if (this.selectedRow) {
-      this.isEditModalOpen = true;
+    if (this.currentView === 'countries') {
+      if (this.selectedRow) this.isEditModalOpen = true;
+    } else {
+      if (this.selectedRegion) this.isEditRegionModalOpen = true;
     }
   }
 
   onDelete(): void {
+    if (this.currentView === 'countries') {
+      this.deleteCountry();
+    } else {
+      this.deleteRegion();
+    }
+  }
+
+  private deleteCountry(): void {
     if (!this.selectedRow) return;
 
     const id = this.selectedRow.ctyid;
@@ -424,6 +476,27 @@ export class App implements OnInit, OnDestroy {
           this.updateGrid();
         },
         error: (err) => console.error(err)
+      });
+    }
+  }
+
+  private deleteRegion(): void {
+    if (!this.selectedRegion) return;
+
+    const id = this.selectedRegion.regid;
+
+    if (confirm('Biztos törlöd ezt a régiót?')) {
+      this.regionService.deleteRegion(id).subscribe({
+        next: () => {
+          this.regionsList = this.regionsList.filter(r => r.regid !== id);
+          this.selectedRegion = null;
+          this.updateGrid();
+        },
+        error: (err) => {
+          // A backend 400-at ad vissza, ha még vannak országok ebben a régióban
+          const message = err.error ?? 'Hiba történt a régió törlése közben.';
+          alert(message);
+        }
       });
     }
   }
@@ -452,6 +525,35 @@ export class App implements OnInit, OnDestroy {
           c.ctyid === updated.ctyid ? updated : c
         );
         this.selectedRow = null;
+        this.updateGrid();
+      }
+    });
+  }
+
+  handleNewRegionDialogClose(region: Region | null): void {
+    this.isNewRegionModalOpen = false;
+
+    if (!region) return;
+
+    this.regionService.addRegion(region).subscribe({
+      next: (saved) => {
+        this.regionsList = [...this.regionsList, saved];
+        this.updateGrid();
+      }
+    });
+  }
+
+  handleEditRegionDialogClose(region: Region | null): void {
+    this.isEditRegionModalOpen = false;
+
+    if (!region) return;
+
+    this.regionService.updateRegion(region).subscribe({
+      next: (updated) => {
+        this.regionsList = this.regionsList.map(r =>
+          r.regid === updated.regid ? updated : r
+        );
+        this.selectedRegion = null;
         this.updateGrid();
       }
     });

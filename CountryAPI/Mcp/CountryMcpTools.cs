@@ -100,5 +100,44 @@ namespace CountryAPI.Mcp
             var regions = await _context.Regions.ToListAsync();
             return regions.Select(r => new { r.regid, r.regname }).Cast<object>().ToList();
         }
+
+        [McpServerTool, Description("Adds a new region.")]
+        public async Task<string> AddRegion([Description("Name of the new region")] string regname)
+        {
+            if (string.IsNullOrWhiteSpace(regname)) return "Error: regname cannot be empty.";
+
+            var region = new Region { regname = regname };
+            _context.Regions.Add(region);
+            await _context.SaveChangesAsync();
+            await _hub.Clients.All.SendAsync("countriesChanged");
+            return $"Region '{regname}' added successfully with id {region.regid}.";
+        }
+
+        [McpServerTool, Description("Updates the name of an existing region.")]
+        public async Task<string> UpdateRegion([Description("Id of the region to update")] int regid, [Description("New name for the region")] string regname)
+        {
+            var region = await _context.Regions.FindAsync(regid);
+            if (region == null) return $"Error: no region found with id {regid}.";
+            if (string.IsNullOrWhiteSpace(regname)) return "Error: regname cannot be empty.";
+
+            region.regname = regname;
+            await _context.SaveChangesAsync();
+            await _hub.Clients.All.SendAsync("countriesChanged");
+            return $"Region {regid} renamed to '{regname}' successfully.";
+        }
+
+        [McpServerTool, Description("Deletes a region by its id. Fails if any ocuntries are still assigned to this region.")]
+        public async Task<string> DeleteRegion([Description("Id of the region to delete")] int regid)
+        {
+            var region = await _context.Regions.Include(r => r.Countries).FirstOrDefaultAsync(r => r.regid == regid);
+
+            if (region == null) return $"Error: no region found with id {regid}";
+            if (region.Countries.Any()) return $"Error: cannot delete region {regid} ('{region.regname}') because {region.Countries.Count} countries are still assigned to it. Reassign or delete those countries first.";
+
+            _context.Regions.Remove(region);
+            await _context.SaveChangesAsync();
+            await _hub.Clients.All.SendAsync("countriesChanged");
+            return $"Region {regid} deleted successfully.";
+        }
     }
 }
