@@ -1,4 +1,14 @@
 services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: countryapi-db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db-data:/var/opt/mssql
+    networks:
+      - country-net
   backend:
     build:
       context: ./CountryAPI

@@ -56,6 +56,29 @@ namespace CountryAPI
 
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+                if (db.Database.IsRelational())
+                {
+                    for (var attempt = 1; ; attempt++)
+                    {
+                        try
+                        {
+                            db.Database.Migrate();
+                            break;
+                        }
+                        catch (Exception ex) when (attempt < 10)
+                        {
+                            logger.LogWarning("Az adatbázis még nem érhető el ({Attempt}/10): {Message}", attempt, ex.Message);
+                            Thread.Sleep(3000);
+                        }
+                    }
+                }
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
