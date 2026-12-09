@@ -9,6 +9,7 @@ services:
       - db-data:/var/opt/mssql
     networks:
       - country-net
+
   backend:
     build:
       context: ./CountryAPI
@@ -18,10 +19,10 @@ services:
       - Gemini__ApiKey=${GEMINI_API_KEY}
       - Api__Key=${BACKEND_API_KEY}
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING}
+    depends_on:
+      - db
     ports:
       - "5000:8080"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     networks:
       - country-net
 
@@ -38,6 +39,9 @@ services:
       - "4200:80"
     networks:
       - country-net
+
+volumes:
+  db-data:
 
 networks:
   country-net:
