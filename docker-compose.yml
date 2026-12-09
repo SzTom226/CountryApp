@@ -25,6 +25,9 @@ services:
       - "5000:8080"
     networks:
       - country-net
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
 
   frontend:
     build:
